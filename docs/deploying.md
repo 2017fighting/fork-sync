@@ -59,8 +59,14 @@ for pushes. One fine-grained PAT covers every Fork:
 2. **Repository access**: *Only select repositories* → pick **every Fork**
    (and only the Forks — the sync only ever reads the Upstreams, and it
    never pushes to this central repo).
-3. **Permissions** → **Repository permissions** → **Contents**:
-   **Read and write**. Nothing else. (A fine-grained token always carries a
+3. **Permissions** → **Repository permissions**:
+   - **Contents**: **Read and write** — pushes branches and tags.
+   - **Workflows**: **Read and write** — Upstream releases may change
+     files under `.github/workflows/`, and GitHub rejects any push that
+     creates or updates a workflow file unless the token carries this
+     permission ("refusing to allow a Personal Access Token to create or
+     update workflow `.github/workflows/…` without `workflow` scope").
+   Nothing else. (A fine-grained token always carries a
    mandatory read-only *Metadata* permission; that is expected.)
 4. Generate and copy the token (`github_pat_...`) — it is shown once.
 

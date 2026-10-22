@@ -8,7 +8,9 @@
 # status row (named after the Fork's URL).
 #
 # Credentials: cross-repo pushes authenticate with the FORK_SYNC_PAT secret
-# ONLY (a fine-grained PAT with Contents: Read/Write on every Fork) — the
+# ONLY (a fine-grained PAT with Contents: Read/Write and Workflows:
+# Read/Write on every Fork — the Workflows permission because Upstream
+# releases may change .github/workflows/) — the
 # workflow's own GITHUB_TOKEN can push nothing across repos and is used
 # solely, via gh (GH_TOKEN), to file and comment on conflict issues on this
 # repo (permissions: issues: write). The entry script itself stays
