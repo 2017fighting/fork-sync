@@ -38,16 +38,13 @@ defaults:
   include_prereleases: false
 
 forks:
-  - fork: "https://github.com/2017fighting/hapi.git"
-    upstream: "https://github.com/tiann/hapi.git"
-    base_branch: "main"
+  - fork: "https://github.com/2017fighting/qui.git"
+    upstream: "https://github.com/autobrr/qui.git"
+    base_branch: "develop"
     # Optional per-Fork overrides (these are the defaults shown above):
     # tag_prefix: "v"
     # forward_only: true
     # include_prereleases: false
-  - fork: "https://github.com/2017fighting/qui.git"
-    upstream: "https://github.com/autobrr/qui.git"
-    base_branch: "develop"
   - fork: "https://github.com/2017fighting/hath-rust.git"
     upstream: "https://github.com/james58899/hath-rust.git"
     base_branch: "feat/natmap-sync"
