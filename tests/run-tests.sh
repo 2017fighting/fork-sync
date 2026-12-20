@@ -223,6 +223,26 @@ test_conflict_files_issue_on_center_repo_when_none_is_open() {
     "no comment is posted when no issue is open"
 }
 
+test_conflict_remedy_names_the_fork_base_branch() {
+  # The remedy is meant to be runnable as written on the Fork that
+  # conflicted, and a Fork's branch is whatever forks.yml says: on a Fork
+  # whose base branch is `develop` (qui's shape, no `main` at all), no step
+  # may name `main`.
+  run_entry_point '{"base_branch": "develop"}'
+  local spy
+  spy=$(cat "$GH_SPY_LOG")
+  assert_contains "$spy" '$(git merge-base develop upstream/HEAD)" develop' \
+    "the rebase step names the Fork's base branch"
+  assert_contains "$spy" "git push --force-with-lease fork develop" \
+    "the push step names the Fork's base branch"
+  assert_contains "$spy" "git tag --force v1.3.2 develop" \
+    "the Mark step names the Fork's base branch"
+  assert_not_contains "$spy" "merge-base main " \
+    "no remedy step rebases a literal main"
+  assert_not_contains "$spy" "fork main" \
+    "no remedy step pushes a literal main"
+}
+
 test_conflict_comments_on_open_issue_instead_of_duplicating() {
   # Stage the open-issue state the fake gh reports: one open conflict issue
   # for this Fork, filed by an earlier conflicted run.
@@ -518,14 +538,30 @@ CONFLICT_TESTS=(
   test_conflict_output_names_fork_sync_tag_and_conflicting_own_commits
   test_conflict_files_issue_on_center_repo_when_none_is_open
   test_conflict_comments_on_open_issue_instead_of_duplicating
+  test_conflict_remedy_names_the_fork_base_branch
 )
+
+# A test that needs its own fixture variant rather than the plain conflict
+# scenario, keyed by name and checked before the CONFLICT_TESTS default.
+conflict_variant_for() { # <test-name>
+  case "$1" in
+    test_conflict_remedy_names_the_fork_base_branch)
+      printf 'build_conflict_on_develop_scenario\n'
+      ;;
+  esac
+}
 
 # builder_for <test-name> — the fixture variant a test runs against (the
 # runner's default is the canonical scenario; conflict tests are listed in
 # CONFLICT_TESTS; the transform's entry-point glue test needs the canonical
 # fixtures too, every other manifest test needs none).
 builder_for() {
-  local name
+  local name conflict_variant
+  conflict_variant=$(conflict_variant_for "$1")
+  if [ -n "$conflict_variant" ]; then
+    printf '%s\n' "$conflict_variant"
+    return
+  fi
   for name in "${CONFLICT_TESTS[@]}"; do
     if [ "$name" = "$1" ]; then
       printf 'build_conflict_scenario\n'
@@ -615,7 +651,9 @@ main() {
     for name in "$@"; do run_test "$name" "$(builder_for "$name")"; done
   else
     for name in "${TESTS[@]}"; do run_test "$name" "$(builder_for "$name")"; done
-    for name in "${CONFLICT_TESTS[@]}"; do run_test "$name" build_conflict_scenario; done
+    # builder_for resolves the per-test variant (the develop-base conflict
+    # fixture included), so a conflict test can own its own Fork shape.
+    for name in "${CONFLICT_TESTS[@]}"; do run_test "$name" "$(builder_for "$name")"; done
     run_manifest_tests
   fi
   printf '\n%d passed, %d failed, %d skipped\n' "$PASS" "$FAIL" "$SKIPPED"

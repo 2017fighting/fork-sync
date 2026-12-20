@@ -120,6 +120,20 @@ build_conflict_scenario() {
   FIX_FORK="file://$dir/fork.git"
 }
 
+# build_conflict_on_develop_scenario <dir> — the conflict scenario on a Fork
+# whose base branch is `develop`: the manifest's base_branch is the only
+# branch the Fork carries, and its HEAD points there (qui's shape). The
+# conflict issue's remedy must name `develop`; a hardcoded `main` would hand
+# the resolver steps that cannot run on the Fork that conflicted.
+build_conflict_on_develop_scenario() { # <dir>
+  local dir=$1 fork="$1/fork.git" sha
+  build_conflict_scenario "$dir"
+  sha=$(git -C "$fork" rev-parse refs/heads/main)
+  git -C "$fork" update-ref refs/heads/develop "$sha"
+  git -C "$fork" update-ref -d refs/heads/main
+  git -C "$fork" symbolic-ref HEAD refs/heads/develop
+}
+
 # with_variant_work <dir> <body> — the scratch-clone lifecycle shared by every
 # variant builder: clone the canonical Upstream into the variant work tree, run
 # <body> against it (which mutates $FIX_UPSTREAM or $FIX_FORK through the

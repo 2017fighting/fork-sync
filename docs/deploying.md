@@ -95,11 +95,12 @@ The workflow runs daily at 04:17 UTC and can be triggered manually:
    - `No-op: the Mark ... already points at ...` — the Fork was already
      synced; nothing changed.
 4. Verify the Fork itself:
-   - `main` is the Sync Tag's commit with the Fork's Own Commits rebased on
-     top (linear history);
+   - the Fork's base branch (`base_branch` in `forks.yml`) is the Sync
+     Tag's commit with the Fork's Own Commits rebased on top (linear
+     history);
    - the tag named like the Sync Tag (the **Mark**) points at the Fork's
-     own head — on the Fork, `git rev-parse v1.3.2` and `git rev-parse main`
-     give the same commit.
+     own head — on the Fork, `git rev-parse <tag>` and
+     `git rev-parse <base-branch>` give the same commit.
 
 ## Conflict issues
 
@@ -109,14 +110,15 @@ comments on) an issue **on this central repo**, titled
 `fork-sync conflict: <fork-url> onto <sync-tag>`. While such an issue is
 open, later conflicted runs comment on it instead of filing duplicates.
 
-Resolve manually, exactly as the issue body spells out:
+Resolve manually, exactly as the issue body spells out (it names the
+Fork's own `base_branch`, which is not always `main`):
 
 1. Clone the Fork with the remote named `fork` (`git clone -o fork <fork-url>`;
    the entry script names the Fork remote `fork` too) and add its Upstream
    as remote `upstream`.
 2. `git fetch upstream --tags`
 3. Rebase the Fork's Own Commits onto the Sync Tag, resolving conflicts:
-   `git rebase --onto refs/tags/<tag> "$(git merge-base main upstream/HEAD)" main`
-4. `git push --force-with-lease fork main`
-5. Mark the Fork: `git tag --force <tag> main && git push --force fork refs/tags/<tag>`
+   `git rebase --onto refs/tags/<tag> "$(git merge-base <base-branch> upstream/HEAD)" <base-branch>`
+4. `git push --force-with-lease fork <base-branch>`
+5. Mark the Fork: `git tag --force <tag> <base-branch> && git push --force fork refs/tags/<tag>`
 6. Close the issue; the next run treats the Fork as synced.
